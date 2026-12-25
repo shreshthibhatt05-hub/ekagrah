@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EKAGRA - Adaptive Focus &amp; Study Planner</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#ffffff;--text:#1d2330;--muted:#667085;--line:#e4e7ec;
+  --att:#7c3aed;--att-soft:#f1e9ff;--focus:#0891b2;--focus-soft:#e0f5fa;
+  --good:#16a34a;--bad:#dc2626;--warn:#d97706;--radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1218;--card:#181c25;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3040;
+    --att:#a78bfa;--att-soft:#2a2144;--focus:#22d3ee;--focus-soft:#10303a;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+main{max-width:1100px;margin:0 auto;padding:18px}
+nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit}
+.tab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:4px 9px;font-size:13px}
+input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;border-top-width:5px}
+.panel.att{border-top-color:var(--att)}
+.panel.study{border-top-color:var(--focus)}
+.panel h2{margin:0 0 2px;font-size:17px}
+.panel .src{color:var(--muted);font-size:13px;margin-bottom:12px}
+.hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.hero .num{font-size:44px;font-weight:700;line-height:1}
+.att .hero .num{color:var(--att)}.study .hero .num{color:var(--focus)}
+.hero .unit{color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--line);color:var(--text)}
+.badge.good{background:#dcfce7;color:#166534}.badge.bad{background:#fee2e2;color:#991b1b}.badge.warn{background:#fef3c7;color:#92400e}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-size:20px;font-weight:650}
+.delta{font-size:12px;color:var(--muted)}.delta.good{color:var(--good)}.delta.bad{color:var(--bad)}
+.chart{width:100%;height:auto;margin-top:8px}
+.chart text{fill:var(--muted);font-size:11px}
+.empty{color:var(--muted);padding:24px 0;text-align:center;font-size:14px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.rec{margin-top:16px;border-left:5px solid var(--warn)}
+.rec .big{font-size:26px;font-weight:700}
+.rec ul{margin:8px 0 0;padding-left:20px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{min-width:130px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.timer{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+.reached{color:var(--good)}
+.rx{height:240px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;cursor:pointer;user-select:none;color:#fff}
+.rx.idle{background:#475467}.rx.wait{background:#dc2626}.rx.go{background:#16a34a}
+.big{font-size:44px;text-align:center;margin:20px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em}
+.stroop{font-size:64px;font-weight:800;text-align:center;margin:18px 0}
+.gamegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.center{text-align:center}
+.report h2{font-size:20px;margin:0 0 4px}
+.report h3{margin:18px 0 4px;font-size:16px}
+.report .sec{border-top:4px solid var(--line);margin-top:16px;padding-top:6px}
+.report .sec.att{border-color:var(--att)}.report .sec.study{border-color:var(--focus)}
+.report .sec.rec{border-color:var(--warn);border-left:0;margin-top:16px}
+.drop{display:block;border:2px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--focus);background:var(--focus-soft)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+.plancard{border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.plancard h4{margin:0;font-size:16px}
+.plancard ul{margin:4px 0;padding-left:18px;font-size:13px}
+.progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:var(--focus)}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.day.today{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus-soft)}
+.day h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.item{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.item .t{flex:1}
+.item.done .t{text-decoration:line-through;opacity:.55}
+.item .rev{color:var(--warn)}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>&#9678; EKAGRA <span class="muted" style="font-size:13px;font-weight:400">Adaptive focus &amp; study planner</span></h1>
+  <div class="controls noprint">
+    <button class="btn small" data-act="profiles" id="pBtn">Profiles</button>
+    <select id="rangeSel" aria-label="Date range">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="all">All time</option>
+    </select>
+    <button class="btn small" data-act="demo">Load demo data</button>
+    <button class="btn small" data-act="export">Export</button>
+    <button class="btn small" data-act="import">Import</button>
+    <button class="btn small danger" data-act="reset">Reset</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</header>
+<main>
+  <nav>
+    <button class="tab" data-tab="home">Home</button>
+    <button class="tab" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="materials">Study material</button>
+    <button class="tab" data-tab="plan">My plan</button>
+    <button class="tab" data-tab="study">Study session</button>
+    <button class="tab" data-tab="games">Brain games</button>
+    <button class="tab" data-tab="report">Progress report</button>
+  </nav>
+  <div id="view"></div>
+<p class="muted small" style="text-align:center">EKAGRA is a student prototype for study pacing. Results are estimates that vary day to day. It is not a medical or diagnostic tool.</p>
+</main>
+
+<script>
+/* ============ SETTINGS (tweak these) ============ */
+const CONFIG = {
+  defaultWindowMin: 25,        // used until enough study sessions exist
+  minSessionsForEstimate: 3,   // sessions needed before the window is "estimated"
+  recentSessionsForWindow: 10, // most recent sessions used for the window
+  minSessionMinutes: 5,        // ignore very short sessions
+  trendThreshold: 3,           // index points that count as a real change
+  minGamesPerTrendWindow: 3,   // games needed in each 7-day window to call a trend
+  maxGameNudgeMin: 5,          // game trend can nudge the recommendation by at most this
+  reaction: { best: 200, worst: 600 },   // ms mapped to 100..0
+  stroop:   { best: 600, worst: 1600 },  // ms mapped to 100..0
+  maxBreakMin: 60              // a break left open for ages is recorded as at most this long
+};
+const KEY = 'studyFocusDashboard.v1';
+
+/* Local profiles (not secure accounts). The old KEY is never changed after migration: it is the backup. */
+const IDX='ekagra.profiles.v2', PRE='ekagra.profile.';
+let P = initProfiles();
+function initProfiles(){
+  try{
+    const saved=localStorage.getItem(IDX); if(saved) return JSON.parse(saved);
+    const old=localStorage.getItem(KEY), idx={list:[],active:null};
+    if(old){
+      const d=JSON.parse(old);
+      if(!Array.isArray(d.sessions)||!Array.isArray(d.games)) return null;
+      localStorage.setItem(PRE+'p_default',old);
+      if(localStorage.getItem(PRE+'p_default')!==old) return null;
+      idx.list=[{id:'p_default',name:d.student||'My profile'}]; idx.active='p_default';
+    }
+    localStorage.setItem(IDX,JSON.stringify(idx)); return idx;
+  }catch(e){ return null; }   // migration failed: keep using the old key, retry next load
+}
+const pKey = () => !P ? KEY : P.active ? PRE+P.active : null;
+function useProfile(id){ P.active=id; localStorage.setItem(IDX,JSON.stringify(P)); location.reload(); }
+
+/* ============ STATE ============ */
+let state = load();
+let tab = 'home';
+let range = '30';
+let tickTimer = null;
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(pKey()));
+    if(s && Array.isArray(s.sessions) && Array.isArray(s.games)) return Object.assign(blank(), s);
+  }catch(e){}
+  return blank();
+}
+function blank(){
+  return {student:'', sessions:[], games:[], active:null, materials:[], plan:null, planParams:null, settings:{wpm:130}, breaks:[], onBreak:null};
+}
+function save(){ if(!pKey()) return false; try{ localStorage.setItem(pKey(), JSON.stringify(state)); return true; }catch(e){ return false; } }
+
+/* ============ HELPERS ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const clamp01 = v => clamp(v, 0, 1);
+const sum = a => a.reduce((x,y)=>x+y, 0);
+const mean = a => a.length ? sum(a)/a.length : null;
+const median = a => { if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const stdev = a => { if(a.length<2) return 0; const m=mean(a); return Math.sqrt(sum(a.map(x=>(x-m)**2))/a.length); };
+const round5 = v => Math.round(v/5)*5;
+const rand = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const dayKey = ts => { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmtDate = ts => new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const fmtDateTime = ts => new Date(ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtNum = (v,d=0) => v==null ? '–' : Number(v).toFixed(d);
+function fmtMin(m){
+  if(m==null) return '–';
+  m = Math.round(m);
+  if(m < 60) return m + ' min';
+  return Math.floor(m/60) + 'h ' + String(m%60).padStart(2,'0') + 'm';
+}
+function fmtClock(ms){
+  const s = Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return (h? h+':' : '') + String(m).padStart(h?2:1,'0') + ':' + String(x).padStart(2,'0');
+}
+function rangeBounds(){
+  const now = Date.now();
+  if(range==='all') return {from:0, to:now, pFrom:null, pTo:null};
+  const d = Number(range)*DAY;
+  return {from:now-d, to:now, pFrom:now-2*d, pTo:now-d};
+}
+const rangeLabel = () => range==='all' ? 'All time' : 'Last ' + range + ' days';
+
+/* ============ ATTENTION PERFORMANCE (brain games only) ============ */
+function gameScore(g){
+  const m = g.m;
+  if(g.type==='reaction'){
+    const c = CONFIG.reaction;
+    const sp = m.avgRT==null ? 0 : clamp01((c.worst - m.avgRT)/(c.worst - c.best));
+    return 100*(0.7*sp + 0.3*m.accuracy/100);
+  }
+  if(g.type==='memory'){
+    const sp = clamp01((m.maxSpan - 2)/8);
+    return 100*(0.7*sp + 0.3*m.accuracy/100);
+  }
+  if(g.type==='stroop'){
+    const c = CONFIG.stroop;
+    const sp = m.avgRT==null ? 0 : clamp01((c.worst - m.avgRT)/(c.worst - c.best));
+    return 100*(0.5*sp + 0.5*m.accuracy/100);
+  }
+  if(g.type==='cards') return 100*(0.5*clamp01((60-m.time)/45) + 0.5*m.accuracy/100);
+  if(g.type==='pattern') return 100*(0.7*clamp01((m.maxLevel-2)/8) + 0.3*m.accuracy/100);
+  if(g.type==='flappy') return 100*clamp01(m.score/12);
+  return null;
+}
+// One value per day: average each game type that day, then average the types.
+function dailyIndex(games){
+  const byDay = {};
+  games.forEach(g => {
+    const sc = gameScore(g); if(sc==null) return;
+    const d = dayKey(g.ts);
+    (byDay[d] = byDay[d] || {ts:g.ts, types:{}});
+    (byDay[d].types[g.type] = byDay[d].types[g.type] || []).push(sc);
+  });
+  return Object.keys(byDay).sort().map(d => ({
+    day:d, ts:byDay[d].ts,
+    index: mean(Object.values(byDay[d].types).map(mean))
+  }));
+}
+// Last 7 days vs the 7 days before. Independent of the range selector.
+function attentionTrend(){
+  const now = Date.now();
+  const recent = state.games.filter(g => g.ts >= now-7*DAY);
+  const prev = state.games.filter(g => g.ts >= now-14*DAY && g.ts < now-7*DAY);
+  if(recent.length < CONFIG.minGamesPerTrendWindow || prev.length < CONFIG.minGamesPerTrendWindow)
+    return {status:'insufficient', delta:null};
+  const r = mean(dailyIndex(recent).map(x=>x.index)), p = mean(dailyIndex(prev).map(x=>x.index));
+  const delta = r - p;
+  const status = delta >= CONFIG.trendThreshold ? 'improving' : delta <= -CONFIG.trendThreshold ? 'declining' : 'steady';
+  return {status, delta};
+}
+function avgField(arr, type, f){
+  const v = arr.filter(g => g.type===type && g.m[f]!=null).map(g => g.m[f]);
+  return v.length ? mean(v) : null;
+}
+const TILE_DEFS = [
+  ['Reaction time (median)','reaction','avgRT','ms',true,0],
+  ['Reaction accuracy','reaction','accuracy','%',false,0],
+  ['Memory span','memory','maxSpan',' digits',false,1],
+  ['Stroop response time','stroop','avgRT','ms',true,0],
+  ['Stroop accuracy','stroop','accuracy','%',false,0]
+];
+
+/* ============ STUDY FOCUS WINDOW (study sessions only) ============ */
+function focusWindow(sessions){
+  const valid = sessions.filter(s => s.longestRunMin >= CONFIG.minSessionMinutes)
+    .sort((a,b) => b.start - a.start).slice(0, CONFIG.recentSessionsForWindow);
+  if(!valid.length) return null;
+  const runs = valid.map(s => s.longestRunMin);
+  const med = median(runs), m = mean(runs);
+  const consistency = m ? clamp01(1 - stdev(runs)/m) : 0;
+  const n = valid.length;
+  const confidence = n >= 8 && consistency >= 0.6 ? 'high' : n >= CONFIG.minSessionsForEstimate ? 'medium' : 'low';
+  return {minutes:med, n, consistency, confidence, runs};
+}
+
+/* ============ RECOMMENDATION ============ */
+function recommend(){
+  const fw = focusWindow(state.sessions);
+  const tr = attentionTrend();
+  const enough = fw && fw.n >= CONFIG.minSessionsForEstimate;
+  const base = enough ? round5(fw.minutes) : CONFIG.defaultWindowMin;
+  let nudge = 0, nudgeNote = 'No adjustment from game data.';
+  if(enough){
+    if(tr.status==='declining'){ nudge = -CONFIG.maxGameNudgeMin; nudgeNote = 'Game results dipped over the last 7 days, so a slightly shorter block is suggested.'; }
+    else if(tr.status==='improving' && fw.consistency >= 0.6){ nudge = CONFIG.maxGameNudgeMin; nudgeNote = 'Game results rose over the last 7 days and study sessions are consistent, so a slightly longer block is suggested.'; }
+    else if(tr.status==='improving'){ nudgeNote = 'Game results rose, but study sessions are not consistent enough to lengthen the block.'; }
+    else if(tr.status==='insufficient'){ nudgeNote = 'Not enough game data in the last 14 days to adjust.'; }
+  } else {
+    nudgeNote = 'Game data is not used until a study-based window exists.';
+  }
+  const session = clamp(base + nudge, 10, 90);
+  const brk = Math.max(5, round5(session/5));
+  return {session, brk, base, nudge, nudgeNote, basis: enough ? 'median longest uninterrupted run in your last ' + fw.n + ' sessions' : 'default starting value (fewer than ' + CONFIG.minSessionsForEstimate + ' study sessions)', fw, tr};
+}
+
+/* ============ SUMMARY (used by dashboard + report) ============ */
+function summary(){
+  const {from,to,pFrom,pTo} = rangeBounds();
+  const gIn = state.games.filter(g => g.ts>=from && g.ts<=to);
+  const gPrev = pFrom==null ? null : state.games.filter(g => g.ts>=pFrom && g.ts<pTo);
+  const daily = dailyIndex(gIn);
+  const idx = daily.length ? mean(daily.map(x=>x.index)) : null;
+  const prevD = gPrev ? dailyIndex(gPrev) : [];
+  const prevIdx = prevD.length ? mean(prevD.map(x=>x.index)) : null;
+  const tiles = TILE_DEFS.map(([label,type,f,unit,lower,d]) => ({
+    label, unit, lower, d,
+    v: avgField(gIn,type,f),
+    p: gPrev ? avgField(gPrev,type,f) : null
+  }));
+  tiles.push({
+    label:'Mistakes per game', unit:'', lower:true, d:1,
+    v: gIn.length ? mean(gIn.map(g=>g.m.mistakes||0)) : null,
+    p: gPrev && gPrev.length ? mean(gPrev.map(g=>g.m.mistakes||0)) : null
+  });
+  const att = {n:gIn.length, daily, idx, prevIdx, tiles, trend:attentionTrend(),
+    gameMin: sum(gIn.map(g => g.dur||0))/60};   // game time, never part of study time
+
+  const ss = state.sessions.filter(s => s.start>=from && s.start<=to).sort((a,b)=>a.start-b.start);
+  const fw = focusWindow(ss);
+  const study = {
+    n: ss.length, fw, sessions: ss,
+    totalMin: sum(ss.map(s=>s.completedMin)),
+    completion: ss.some(s=>s.completedMin>=CONFIG.minSessionMinutes) ? mean(ss.filter(s=>s.completedMin>=CONFIG.minSessionMinutes).map(s => Math.min(1, s.completedMin/(s.plannedMin||s.completedMin||1)))) : null,
+    avgPauses: ss.length ? mean(ss.map(s=>s.pauses)) : null,
+    breakMin: sum((state.breaks||[]).filter(b => b.start>=from && b.start<=to).map(b => b.restMin||0))   // rest time, never part of study time
+  };
+  return {att, study, rec: recommend()};
+}
+
+/* ============ CHARTS (plain SVG) ============ */
+const CW=560, CH=170, CL=38, CR=12, CT=12, CB=26;
+function lineChart(pts, {color='#7c3aed', min=null, max=null, suffix=''} = {}){
+  if(!pts.length) return '<div class="empty">No data in this period yet.</div>';
+  let lo = min ?? Math.min(...pts.map(p=>p.y)), hi = max ?? Math.max(...pts.map(p=>p.y));
+  if(min==null || max==null){ const pad = (hi-lo)*0.15 || 5; if(min==null) lo -= pad; if(max==null) hi += pad; }
+  if(hi===lo) hi = lo+1;
+  const X = i => pts.length===1 ? (CL+CW-CR)/2 : CL + i*(CW-CL-CR)/(pts.length-1);
+  const Y = v => CT + (1-(v-lo)/(hi-lo))*(CH-CT-CB);
+  const path = pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ');
+  const grid = [lo, (lo+hi)/2, hi].map(v => `<line x1="${CL}" x2="${CW-CR}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${CL-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}${suffix}</text>`).join('');
+  const dots = pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.5" fill="${color}"><title>${esc(p.label)}: ${Math.round(p.y)}${suffix}</title></circle>`).join('');
+  const lab = `<text x="${X(0)}" y="${CH-8}" text-anchor="${pts.length===1?'middle':'start'}">${esc(pts[0].label)}</text>` +
+    (pts.length>1 ? `<text x="${X(pts.length-1)}" y="${CH-8}" text-anchor="end">${esc(pts[pts.length-1].label)}</text>` : '');
+  return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" role="img">${grid}<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>${dots}${lab}</svg>`;
+}
+function barChart(items, {color='#0891b2', line=null} = {}){
+  if(!items.length) return '<div class="empty">No study sessions in this period yet.</div>';
+  const maxV = Math.max(...items.map(i=>i.value), line||0) * 1.15 || 1;
+  const bw = (CW-CL-CR)/items.length;
+  const Y = v => CT + (1-v/maxV)*(CH-CT-CB);
+  const bars = items.map((it,i) => {
+    const x = CL + i*bw + bw*0.175, h = (CH-CB) - Y(it.value);
+    return `<rect x="${x}" y="${Y(it.value)}" width="${bw*0.65}" height="${h}" rx="3" fill="${color}"><title>${esc(it.label)}: ${Math.round(it.value)} min</title></rect>` +
+      (items.length<=14 ? `<text x="${x+bw*0.325}" y="${CH-8}" text-anchor="middle">${esc(it.label)}</text>` : '');
+  }).join('');
+  const grid = [0, maxV/2, maxV].map(v=>`<line x1="${CL}" x2="${CW-CR}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${CL-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join('');
+  const ln = line ? `<line x1="${CL}" x2="${CW-CR}" y1="${Y(line)}" y2="${Y(line)}" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/><text x="${CW-CR}" y="${Y(line)-5}" text-anchor="end" style="fill:#d97706">window ${Math.round(line)} min</text>` : '';
+  return `<svg class="chart" viewBox="0 0 ${CW} ${CH}" role="img">${grid}${bars}${ln}</svg>`;
+}
+
+/* ============ VIEW PIECES ============ */
+function deltaHtml(v,p,lower,d,unit){
+  if(v==null || p==null) return '';
+  const diff = v-p;
+  if(Math.abs(diff) < Math.pow(10,-d)/2) return '<span class="delta">no change vs previous period</span>';
+  const good = lower ? diff<0 : diff>0;
+  return `<span class="delta ${good?'good':'bad'}">${diff>0?'▲':'▼'} ${fmtNum(Math.abs(diff),d)}${unit} vs previous period</span>`;
+}
+function tileHtml(label, value, sub=''){
+  return `<div class="tile"><div class="l">${esc(label)}</div><div class="v">${value}</div>${sub?`<div>${sub}</div>`:''}</div>`;
+}
+function trendBadge(t){
+  if(t.status==='improving') return `<span class="badge good">▲ Improving (+${fmtNum(t.delta,1)} pts, last 7 days)</span>`;
+  if(t.status==='declining') return `<span class="badge bad">▼ Declining (${fmtNum(t.delta,1)} pts, last 7 days)</span>`;
+  if(t.status==='steady') return `<span class="badge">Steady (${t.delta>=0?'+':''}${fmtNum(t.delta,1)} pts, last 7 days)</span>`;
+  return '<span class="badge warn">Not enough game data for a trend</span>';
+}
+function confBadge(c){ return `<span class="badge ${c==='high'?'good':c==='medium'?'':'warn'}">${c} confidence</span>`; }
+
+function viewDashboard(){
+  const S = summary(), a = S.att, st = S.study, r = S.rec;
+  const attPanel = `
+  <section class="panel att">
+    <h2>Attention-related performance</h2>
+    <div class="src">Source: brain-training games · ${rangeLabel()} · ${a.n} game${a.n===1?'':'s'} played</div>
+    <div class="hero"><span class="num">${a.idx==null?'–':Math.round(a.idx)}</span><span class="unit">/ 100 game performance index</span></div>
+    <div>${trendBadge(a.trend)} ${a.prevIdx!=null&&a.idx!=null ? deltaHtml(a.idx,a.prevIdx,false,0,' pts') : ''}</div>
+    ${lineChart(a.daily.map(d=>({label:fmtDate(d.ts), y:d.index})), {color:'#7c3aed', min:0, max:100})}
+    <div class="tiles">${a.tiles.map(t => tileHtml(t.label, t.v==null?'–':fmtNum(t.v,t.d)+(t.unit&&t.unit!=='%'?'<span class="small muted">'+t.unit+'</span>':t.unit), deltaHtml(t.v,t.p,t.lower,t.d,t.unit.trim()==='%'?'%':''))).join('')}${tileHtml('Game time (not study)', fmtMin(a.gameMin))}</div>
+    <div class="note">Measures reaction time, accuracy, memory and mistakes in games. It does not by itself show how well the student concentrates while studying.</div>
+  </section>`;
+  const fw = st.fw;
+  const studyPanel = `
+  <section class="panel study">
+    <h2>Study focus window</h2>
+    <div class="src">Source: recorded study sessions · ${rangeLabel()} · ${st.n} session${st.n===1?'':'s'}</div>
+    <div class="hero"><span class="num">${fw?Math.round(fw.minutes):'–'}</span><span class="unit">min comfortable uninterrupted study</span></div>
+    <div>${fw?confBadge(fw.confidence):'<span class="badge warn">No sessions yet</span>'}</div>
+    ${barChart(st.sessions.slice(-14).map(s=>({label:fmtDate(s.start), value:s.longestRunMin})), {color:'#0891b2', line:fw?fw.minutes:null})}
+    <div class="note" style="margin-top:2px">Bars: longest uninterrupted stretch in each session.</div>
+    <div class="tiles">
+      ${tileHtml('Total study time', fmtMin(st.totalMin))}
+      ${tileHtml('Sessions completed as planned', st.completion==null?'–':Math.round(st.completion*100)+'%')}
+      ${tileHtml('Pauses per session', fmtNum(st.avgPauses,1))}
+      ${tileHtml('Consistency', fw?Math.round(fw.consistency*100)+'%':'–')}
+      ${tileHtml('Break time (not study)', fmtMin(st.breakMin))}
+    </div>
+    <div class="note">Estimated from completed duration, pauses and consistency of real sessions (median of the longest uninterrupted run, most recent ${CONFIG.recentSessionsForWindow} sessions). A session finished with no pause shows a minimum, since the student may have managed longer.</div>
+  </section>`;
+  const rec = `
+  <section class="card rec">
+    <div class="muted small">Suggested next study block</div>
+    <div class="big">${r.session} min study · ${r.brk} min break</div>
+    <ul class="small">
+      <li><b>Based on study sessions:</b> ${r.base} min (${esc(r.basis)}).</li>
+      <li><b>Supplementary game nudge:</b> ${r.nudge>0?'+':''}${r.nudge} min. ${esc(r.nudgeNote)}</li>
+    </ul>
+    <div class="note">Game results only adjust the suggestion slightly (max ±${CONFIG.maxGameNudgeMin} min). They are never treated as proof that concentration improved.</div>
+  </section>`;
+  return `<div class="grid2">${attPanel}${studyPanel}</div>${activityHtml(true)}${rec}${todayPlanCard()}`;
+}
+
+function viewStudy(){
+  const a = state.active;
+  let timer;
+  if(a){
+    timer = `
+    <div class="card">
+      <div class="muted small">${esc(a.subject||'Study session')} · planned ${a.plannedMin} min</div>
+      <div class="timer" id="tFocus">0:00</div>
+      <div class="muted" id="tStatus"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="tile"><div class="l">Current uninterrupted run</div><div class="v" id="tRun">0:00</div></div>
+        <div class="tile"><div class="l">Longest run so far</div><div class="v" id="tLongest">0:00</div></div>
+        <div class="tile"><div class="l">Pauses</div><div class="v" id="tPauses">0</div></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" data-act="toggle-pause" id="pauseBtn">Pause</button>
+        <button class="btn primary" data-act="finish">Finish &amp; save</button>
+        <button class="btn danger" data-act="discard">Discard</button>
+      </div>
+    </div>`;
+  } else if(state.onBreak){
+    timer = breakCard();
+  } else {
+    timer = `
+    <div class="card">
+      <h3 style="margin-top:0">Start a study session</h3>
+      <div class="row">
+        <div class="field"><label>Subject</label><input id="subj" placeholder="e.g. Maths"></div>
+        <div class="field"><label>Topic</label><input id="topic" placeholder="optional"></div>
+        <div class="field"><label>Planned minutes</label><input id="plan" type="number" min="5" max="240" value="30"></div>
+        <button class="btn primary" data-act="start">Start timer</button>
+        <button class="btn small" data-act="sound">Sound: ${state.settings.sound===false?'off':'on'}</button>
+      </div>
+      <p class="note">Press Pause whenever you lose focus or take a break. Pauses are what the focus window is estimated from.</p>
+    </div>`;
+  }
+  const manual = `
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">Add a past session manually</h3>
+      <form id="manualForm" class="row">
+        <div class="field"><label>Date</label><input name="date" type="date" required></div>
+        <div class="field"><label>Subject</label><input name="subject" placeholder="optional"></div>
+        <div class="field"><label>Planned (min)</label><input name="planned" type="number" min="1" required></div>
+        <div class="field"><label>Completed (min)</label><input name="completed" type="number" min="${CONFIG.minSessionMinutes}" required></div>
+        <div class="field"><label>Pauses</label><input name="pauses" type="number" min="0" value="0" required></div>
+        <div class="field"><label>Longest uninterrupted (min)</label><input name="longest" type="number" min="1" required></div>
+        <button class="btn primary">Add</button>
+      </form>
+    </div>`;
+  const rows = [...state.sessions].sort((x,y)=>y.start-x.start).map(s => `
+    <tr><td>${fmtDateTime(s.start)}</td><td>${esc(s.subject||'–')}</td><td>${fmtMin(s.plannedMin)}</td>
+    <td>${fmtMin(s.completedMin)}</td><td>${s.pauses}</td><td>${fmtMin(s.longestRunMin)}</td>
+    <td><button class="btn small danger" data-act="del-session" data-id="${s.id}">Delete</button></td></tr>`).join('');
+  const list = `
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">Session history</h3>
+      ${rows ? `<div style="overflow:auto"><table><thead><tr><th>When</th><th>Subject</th><th>Planned</th><th>Completed</th><th>Pauses</th><th>Longest run</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No sessions yet.</div>'}
+    </div>`;
+  return timer + manual + list;
+}
+
+function viewGames(){
+  const cards = `
+  <div class="gamegrid">
+    <div class="card"><h3 style="margin-top:0">⚡ Reaction</h3><p class="muted small">5 rounds. Click as soon as the box turns green. Clicking early counts as a mistake.</p><button class="btn primary" data-act="play" data-game="reaction">Play</button></div>
+    <div class="card"><h3 style="margin-top:0">🔢 Digit memory</h3><p class="muted small">Remember a growing string of digits. The game ends after 3 mistakes.</p><button class="btn primary" data-act="play" data-game="memory">Play</button></div>
+    <div class="card"><h3 style="margin-top:0">🎨 Colour focus</h3><p class="muted small">20 words. Choose the ink colour, not what the word says.</p><button class="btn primary" data-act="play" data-game="stroop">Play</button></div><div class="card"><h3 style="margin-top:0">🃏 Card match</h3><p class="muted small">Flip two cards at a time and find all 8 pairs.</p><button class="btn primary" data-act="play" data-game="cards">Play</button></div><div class="card"><h3 style="margin-top:0">🔷 Pattern memory</h3><p class="muted small">Watch the tiles light up, then repeat the order. It grows each level.</p><button class="btn primary" data-act="play" data-game="pattern">Play</button></div><div class="card"><h3 style="margin-top:0">🐦 Sky flap</h3><p class="muted small">Click or press space to fly through the gaps. About 1 minute.</p><button class="btn primary" data-act="play" data-game="flappy">Play</button></div>
+  </div>
+  <div class="card" id="stage"><div class="empty">Pick a game above. Results feed only the attention-performance panel.</div></div>`;
+  const names = {reaction:'Reaction', memory:'Digit memory', stroop:'Colour focus', cards:'Card match', pattern:'Pattern memory', flappy:'Sky flap'};
+  const rows = [...state.games].sort((x,y)=>y.ts-x.ts).slice(0,30).map(g => {
+    const m=g.m;
+    const detail = g.type==='memory' ? `span ${m.maxSpan}` : `${m.avgRT==null?'–':m.avgRT+' ms'}`;
+    return `<tr><td>${fmtDateTime(g.ts)}</td><td>${names[g.type]||g.type}</td><td>${detail}</td><td>${m.accuracy}%</td><td>${m.mistakes}</td><td>${Math.round(gameScore(g))}</td>
+    <td><button class="btn small danger" data-act="del-game" data-id="${g.id}">Delete</button></td></tr>`;
+  }).join('');
+  const hist = `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Recent games</h3>${rows?`<div style="overflow:auto"><table><thead><tr><th>When</th><th>Game</th><th>Speed / span</th><th>Accuracy</th><th>Mistakes</th><th>Score</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No games played yet.</div>'}</div>`;
+  return cards + hist;
+}
+
+/* ============ REPORT ============ */
+function buildReport(){
+  const S = summary(), a=S.att, st=S.study, r=S.rec, fw=st.fw;
+  const name = P?.list.find(p=>p.id===P.active)?.name || state.student || 'Student';
+  const today = new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  const tr = a.trend;
+  const trTxt = tr.status==='insufficient' ? 'Not enough game data for a 7-day trend'
+    : tr.status.charAt(0).toUpperCase()+tr.status.slice(1) + ' (' + (tr.delta>=0?'+':'') + fmtNum(tr.delta,1) + ' points, last 7 days vs previous 7)';
+  const tileTxt = a.tiles.map(t => t.label + ': ' + (t.v==null?'–':fmtNum(t.v,t.d)+(t.unit?(t.unit.trim()==='%'?'%':t.unit):'')));
+  const studyLines = [
+    'Study focus window: ' + (fw?Math.round(fw.minutes)+' min ('+fw.confidence+' confidence, '+fw.n+' sessions used)':'not enough sessions yet'),
+    'Sessions in period: ' + st.n,
+    'Total study time: ' + fmtMin(st.totalMin),
+    'Break time (rest, not counted as study): ' + fmtMin(st.breakMin),
+    'Sessions completed as planned: ' + (st.completion==null?'–':Math.round(st.completion*100)+'%'),
+    'Pauses per session: ' + fmtNum(st.avgPauses,1),
+    'Consistency: ' + (fw?Math.round(fw.consistency*100)+'%':'–'),
+    planLine()
+  ];
+  const recLines = [
+    'Suggested next block: ' + r.session + ' min study, ' + r.brk + ' min break',
+    'Based on study sessions: ' + r.base + ' min (' + r.basis + ')',
+    'Supplementary game nudge: ' + (r.nudge>0?'+':'') + r.nudge + ' min. ' + r.nudgeNote
+  ];
+  const attLines = [
+    'Game performance index: ' + (a.idx==null?'–':Math.round(a.idx)+' / 100'),
+    'Trend: ' + trTxt,
+    'Games played: ' + a.n,
+    'Time spent playing games (not counted as study): ' + fmtMin(a.gameMin),
+    ...tileTxt
+  ];
+  const foot = 'Attention-related performance comes from brain-training games only. The study focus window comes from real study sessions only. Game scores are supplementary and are not direct proof of better concentration.';
+  const li = arr => '<ul>' + arr.map(x=>'<li>'+esc(x)+'</li>').join('') + '</ul>';
+  const html = `
+    <div class="report">
+      <h2>Progress report: ${esc(name)}</h2>
+      <div class="muted small">${rangeLabel()} · generated ${today}</div>
+      <div class="sec att"><h3>1. Attention-related performance <span class="muted small">(brain games)</span></h3>${li(attLines)}</div>
+      <div class="sec study"><h3>2. Study focus window <span class="muted small">(study sessions)</span></h3>${li(studyLines)}</div>
+      <div class="sec rec"><h3>3. Recommendation</h3>${li(recLines)}</div>
+      ${activityHtml(false)}<p class="note">${esc(foot)}</p>
+    </div>`;
+  const text = ['PROGRESS REPORT: ' + name, rangeLabel() + ' · ' + today, '',
+    '1. ATTENTION-RELATED PERFORMANCE (brain games)', ...attLines.map(x=>'- '+x), '',
+    '2. STUDY FOCUS WINDOW (study sessions)', ...studyLines.map(x=>'- '+x), '',
+    'STUDY ACTIVITY', 'Daily goal: '+(state.settings.goal?fmtMin(state.settings.goal):'not set'), ...week().map(d=>'- '+d.k+': '+fmtMin(d.min)), ...subjects().map(([n,x])=>'- '+n+': '+fmtMin(x.min)+(x.total?', '+x.done+'/'+x.total+' blocks':'')), '',
+    '3. RECOMMENDATION', ...recLines.map(x=>'- '+x), '', foot].join('\n');
+  return {html, text};
+}
+function viewReport(){
+  const r = buildReport();
+  return `<div class="card">
+    <div class="row noprint" style="margin-bottom:14px">
+      <button class="btn primary" data-act="print">Print / save as PDF</button>
+      <button class="btn" data-act="copy-report">Copy as text</button>
+    </div>${r.html}</div>`;
+}
+
+/* ============ STUDY MATERIAL: PDF READING ============ */
+// Tries a local "pdfjs" folder first (optional), then two CDNs.
+const PDFJS_BASES = [
+  'pdfjs/',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/'
+];
+let pdfjsReady = null, uploadMsg = '', planOptions = null;
+
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => res();
+    s.onerror = () => { s.remove(); rej(new Error('Could not load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function loadPdfJs(){
+  if(pdfjsReady) return pdfjsReady;
+  pdfjsReady = (async () => {
+    for(const base of PDFJS_BASES){
+      try{
+        await loadScript(base + 'pdf.min.js');
+        const lib = window.pdfjsLib;
+        if(!lib) throw new Error('pdf.js did not initialise');
+        lib.GlobalWorkerOptions.workerSrc = new URL(base + 'pdf.worker.min.js', location.href).href;
+        // Also load the worker as a normal script. If the browser refuses to start a
+        // background worker, pdf.js then runs it on the main thread instead of failing.
+        try{ await loadScript(base + 'pdf.worker.min.js'); }catch(e){}
+        return lib;
+      }catch(e){ /* try next source */ }
+    }
+    pdfjsReady = null;
+    throw new Error('PDF_LIB_UNAVAILABLE');
+  })();
+  return pdfjsReady;
+}
+function friendlyPdfError(err){
+  const m = String(err && err.message ? err.message : err);
+  if(m === 'PDF_LIB_UNAVAILABLE')
+    return 'The PDF reader could not be loaded. Connect to the internet and try again, or download pdf.min.js and pdf.worker.min.js (pdf.js 3.11.174) into a folder named "pdfjs" next to index.html.';
+  if(/password/i.test(m)) return 'This PDF is password-protected. Remove the password and try again.';
+  if(/worker/i.test(m)) return 'The PDF reader could not start. Try disabling ad-blockers for this page, or put pdf.min.js and pdf.worker.min.js in a "pdfjs" folder next to index.html. (' + m + ')';
+  if(/Invalid PDF|corrupt|missing/i.test(m)) return 'This file looks damaged or is not a valid PDF.';
+  return m;
+}
+
+async function extractPdf(file, onProgress){
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages = pdf.numPages;
+  const OPS = lib.OPS || {};
+  const imgOps = new Set(['paintImageXObject','paintInlineImageXObject','paintImageMaskXObject','paintImageXObjectRepeat',
+    'paintImageMaskXObjectRepeat','paintImageMaskXObjectGroup','paintJpegXObject'].map(n => OPS[n]).filter(v => v !== undefined));
+  const raw = [], imgCount = [];
+  for(let p=1; p<=pages; p++){
+    const page = await pdf.getPage(p), tc = await page.getTextContent();
+    let cur = null;
+    const push = () => { if(cur){ const t = cur.t.replace(/\s+/g,' ').trim(); if(t) raw.push({p, t, h:cur.h, row:cur.gaps >= 2}); } };
+    tc.items.forEach(it => {
+      if(typeof it.str !== 'string') return;
+      const x = it.transform[4], y = it.transform[5], w = it.width || 0;
+      const h = Math.max(it.height||0, Math.abs(it.transform[3])||0);
+      if(cur && Math.abs(y-cur.y) <= Math.max(2, cur.h*0.4)){
+        const gap = x - cur.end;
+        // table cells arrive as separate items; keep them apart so words do not run together
+        if(gap > 1 && !/\s$/.test(cur.t) && !/^\s/.test(it.str)) cur.t += ' ';
+        if(gap > Math.max(h, cur.h)*1.5) cur.gaps++;
+        cur.t += it.str; cur.h = Math.max(cur.h, h); cur.end = x + w;
+      } else { push(); cur = {y, t:it.str, h, end:x+w, gaps:0}; }
+    });
+    push();
+    let n = 0;
+    try{ const ops = await page.getOperatorList(); for(const f of ops.fnArray) if(imgOps.has(f)) n++; }catch(e){}
+    imgCount.push(n);
+    page.cleanup(); onProgress(p, pages);
+  }
+  // drop page numbers and running headers/footers
+  const norm = t => t.toLowerCase().replace(/\d+/g,'#');
+  const freq = {};
+  raw.forEach(l => { const k = norm(l.t); (freq[k] = freq[k] || new Set()).add(l.p); });
+  const keep = raw.filter(l => {
+    if(/^\d{1,4}$/.test(l.t)) return false;
+    if(pages >= 5 && l.t.length < 80 && freq[norm(l.t)].size >= pages*0.4) return false;
+    return true;
+  });
+  const hs = keep.map(l => Math.round(l.h*2)/2).sort((a,b)=>a-b);
+  const med = hs.length ? hs[Math.floor(hs.length/2)] : 0;
+  const baseImg = pages >= 5 ? median(imgCount) : 0;   // logos/decorations repeated on every page
+  const byPage = {};
+  keep.forEach(l => (byPage[l.p] = byPage[l.p] || []).push(l));
+  const L = {p:[], w:[], h:{}};
+  let textWords = 0, figures = 0, sparse = 0;
+  for(let p=1; p<=pages; p++){
+    let pw = 0;
+    (byPage[p] || []).forEach(l => {
+      const words = l.t.split(' ').length, idx = L.p.length;
+      L.p.push(p); L.w.push(words); pw += words;
+      const looksHead = !l.row && words <= 12 && l.t.length <= 90 && !/[.,;:]$/.test(l.t) &&
+        ((med && l.h >= med*1.2) || /^(chapter|unit|section|lesson|module|part)\s+[\w.]+/i.test(l.t) || /^\d+(\.\d+)*\.?\s+[A-Z][^.]{2,}$/.test(l.t));
+      if(looksHead) L.h[idx] = l.t;
+    });
+    textWords += pw;
+    const imgs = Math.min(4, Math.max(0, imgCount[p-1] - baseImg));
+    if(pw < 20){
+      if(imgCount[p-1] > 0){ sparse++; L.p.push(p); L.w.push(200); }   // scanned / image-only page: assume ~200 words of effort
+    } else if(imgs > 0){ figures += imgs; L.p.push(p); L.w.push(imgs*80); }   // figures take extra time to study
+  }
+  if(Object.keys(L.h).length > L.p.length*0.2) L.h = {};   // probably misdetected
+  return {pages, words:textWords, figures, sparse, lines:L};
+}
+function setStatus(msg){ uploadMsg = msg; const el = $('#upStatus'); if(el) el.textContent = msg; }
+async function handleFiles(files){
+  const list = [...files].filter(f => /\.pdf$/i.test(f.name) || f.type==='application/pdf');
+  if(!list.length){ setStatus('Please choose PDF files.'); return; }
+  for(const f of list){
+    try{
+      setStatus('Reading ' + f.name + '…');
+      const r = await extractPdf(f, (p,n) => setStatus('Reading ' + f.name + ': page ' + p + ' of ' + n));
+      const mat = {id:uid(), name:f.name.replace(/\.pdf$/i,''), pages:r.pages, words:r.words, figures:r.figures||0, sparse:r.sparse||0, added:Date.now(), lines:r.lines};
+      state.materials.push(mat);
+      if(!save()){ state.materials.pop(); setStatus('Browser storage is full. Delete some material and try again.'); continue; }
+      if(state.planParams && Array.isArray(state.planParams.materialIds)) state.planParams.materialIds.push(mat.id);
+      planOptions = null;
+      setStatus('Added ' + mat.name + '.' + (mat.sparse ? ' ' + mat.sparse + ' page(s) have no selectable text (scanned or image-only), so their study time is estimated per page.' : ''));
+    }catch(err){ setStatus('Could not read ' + f.name + ': ' + friendlyPdfError(err)); return; }
+  }
+  save(); render();
+}
+
+/* ============ SEGMENTING ============ */
+function mkSeg(L, a, b, words, wpm){
+  const heads = [];
+  let first = -1;
+  for(let k=a; k<=b; k++){ const h = L.h[k]; if(h !== undefined){ if(first<0) first = k; if(!heads.includes(h)) heads.push(h); } }
+  const p1 = L.p[a], p2 = L.p[b];
+  const pages = p1===p2 ? 'p. '+p1 : 'pp. '+p1+'–'+p2;
+  const title = first >= 0 && (first - a) <= (b - a)*0.25 ? L.h[first] : 'Pages ' + p1 + (p1===p2 ? '' : '–'+p2);
+  return {from:a, to:b, words, minutes:Math.max(3, Math.round(words/wpm)), pages, heads:heads.slice(0,3), title};
+}
+function segmentMaterial(mat, targetMin, wpm){
+  const L = mat.lines, n = L.w.length, T = Math.max(50, targetMin*wpm), segs = [];
+  let i = 0;
+  while(i < n){
+    let w = 0, j = i;
+    while(j < n){
+      w += L.w[j]; j++;
+      if(j >= n) break;
+      const head = L.h[j] !== undefined, newPage = L.p[j] !== L.p[j-1];
+      if(w >= 0.6*T && head) break;        // break at a section heading
+      if(w >= 0.9*T && newPage) break;     // otherwise at a page boundary
+      if(w >= 1.25*T) break;               // hard limit
+    }
+    segs.push(mkSeg(L, i, j-1, w, wpm));
+    i = j;
+  }
+  if(segs.length > 1){
+    const last = segs[segs.length-1];
+    if(last.words < 0.35*T){
+      const prev = segs[segs.length-2];
+      segs.splice(-2, 2, mkSeg(L, prev.from, last.to, prev.words+last.words, wpm));
+    }
+  }
+  return segs;
+}
+
+/* ============ PLANS ============ */
+const STUDY_DAYS = {1:[6], 2:[2,6], 3:[1,3,6], 4:[1,2,4,6], 5:[1,2,3,4,5], 6:[1,2,3,4,5,6], 7:[0,1,2,3,4,5,6]};
+const parseDay = k => new Date(k + 'T00:00:00');
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const keyOf = d => dayKey(d.getTime());
+const fmtDay = k => parseDay(k).toLocaleDateString(undefined,{weekday:'short', day:'numeric', month:'short'});
+function nextStudyDay(d, dpw){ let x = new Date(d); while(!STUDY_DAYS[dpw].includes(x.getDay())) x = addDays(x,1); return x; }
+function countStudyDays(startKey, endKey, dpw){
+  let n = 0, d = parseDay(startKey); const e = parseDay(endKey);
+  while(d <= e){ if(STUDY_DAYS[dpw].includes(d.getDay())) n++; d = addDays(d,1); }
+  return n;
+}
+function packDays(items, dailyMin, dpw, startKey){
+  const days = []; let day = null, date = null;
+  items.forEach(it => {
+    if(!day || (day.total > 0 && day.total + it.minutes > dailyMin*1.15)){
+      date = date ? nextStudyDay(addDays(date,1), dpw) : nextStudyDay(parseDay(startKey), dpw);
+      day = {date:keyOf(date), items:[], total:0}; days.push(day);
+    }
+    day.items.push(it); day.total += it.minutes;
+  });
+  return days;
+}
+function makeItems(segs, reviewEvery, reviewMin){
+  const items = []; let count = 0;
+  segs.forEach(s => {
+    items.push({id:uid(), type:'study', materialId:s.materialId, material:s.material, title:s.title, pages:s.pages, heads:s.heads, minutes:s.minutes, done:false});
+    count++;
+    if(reviewEvery && count % reviewEvery === 0)
+      items.push({id:uid(), type:'review', title:'Quick review of the last ' + reviewEvery + ' blocks', minutes:reviewMin, done:false});
+  });
+  if(reviewEvery){
+    const tot = sum(segs.map(s=>s.minutes));
+    items.push({id:uid(), type:'review', title:'Final review of all material', minutes:clamp(round5(tot*0.1),15,60), done:false});
+  }
+  return items;
+}
+function getParams(){
+  const today = dayKey(Date.now());
+  const p = Object.assign({dailyMin:60, daysPerWeek:5, start:today, deadline:'', materialIds:null}, state.planParams || {});
+  if(!Array.isArray(p.materialIds)) p.materialIds = state.materials.map(m=>m.id);
+  p.materialIds = p.materialIds.filter(id => state.materials.some(m=>m.id===id));
+  if(p.start < today) p.start = today;
+  return p;
+}
+function makePlanOptions(P){
+  const rec = recommend(), focus = clamp(rec.session, 10, 60), wpm = state.settings.wpm;
+  const mats = state.materials.filter(m => P.materialIds.includes(m.id));
+  const d = P.dailyMin, dpw = P.daysPerWeek;
+  const lim = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+  const defs = [
+    {key:'gentle', name:'Gentle & steady', blurb:'Short blocks and lighter days spread over more days of the week. Easiest to stick to.',
+      block:lim(round5(focus*0.6),10,20), daily:lim(round5(d*0.7),10,d), dpw:Math.min(7,dpw+1), review:0},
+    {key:'balanced', name:'Balanced', blurb:'Blocks match the recommended study block from your dashboard (' + focus + ' min).',
+      block:focus, daily:d, dpw, review:0},
+    {key:'intensive', name:'Intensive', blurb:'Longer blocks and heavier days to finish sooner. Needs more stamina.',
+      block:lim(round5(focus*1.4),20,60), daily:Math.min(240, round5(d*1.5)), dpw, review:0},
+    {key:'review', name:'Balanced + revision', blurb:'Balanced pace with a short recap after every 3 blocks and a final review, for better retention.',
+      block:focus, daily:d, dpw, review:3}
+  ];
+  return defs.map(def => {
+    const block = Math.min(def.block, def.daily);
+    const segs = mats.flatMap(m => segmentMaterial(m, block, wpm).map(s => Object.assign(s, {materialId:m.id, material:m.name})));
+    if(!segs.length) return null;
+    const reviewMin = lim(round5(block*0.4),10,20);
+    const items = makeItems(segs, def.review, reviewMin);
+    const schedule = packDays(items, def.daily, def.dpw, P.start);
+    const study = sum(items.filter(i=>i.type==='study').map(i=>i.minutes));
+    const rev = sum(items.filter(i=>i.type==='review').map(i=>i.minutes));
+    const finish = schedule[schedule.length-1].date;
+    let deadlineNote = null;
+    if(P.deadline){
+      const diff = Math.round((parseDay(finish) - parseDay(P.deadline))/DAY);
+      deadlineNote = diff <= 0
+        ? {ok:true, text: diff===0 ? 'Finishes on the deadline day' : 'Finishes ' + (-diff) + ' day' + (diff===-1?'':'s') + ' before the deadline'}
+        : {ok:false, text:'Finishes ' + diff + ' day' + (diff===1?'':'s') + ' after the deadline'};
+    }
+    return Object.assign({}, def, {block, dpw:def.dpw, items, schedule, stats:{study, rev, blocks:segs.length, studyDays:schedule.length, finish, avg:Math.round((study+rev)/schedule.length), deadlineNote}, deadline:P.deadline});
+  }).filter(Boolean);
+}
+function generatePlans(){
+  const P = readPlanForm();
+  state.planParams = P; save();
+  if(!P.materialIds.length){ alert('Select at least one study material.'); return; }
+  planOptions = makePlanOptions(P);
+  if(!planOptions.length){ alert('No readable text found in the selected material.'); planOptions = null; }
+  render();
+  setTimeout(() => { const el = $('#planOpts'); if(el) el.scrollIntoView({behavior:'smooth'}); }, 50);
+}
+function readPlanForm(){
+  const g = id => document.getElementById(id);
+  return {
+    dailyMin: clamp(Number(g('pDaily').value)||60, 15, 240),
+    daysPerWeek: clamp(Number(g('pDays').value)||5, 1, 7),
+    start: g('pStart').value || dayKey(Date.now()),
+    deadline: g('pDeadline').value || '',
+    materialIds: [...document.querySelectorAll('.pMat:checked')].map(x => x.dataset.id)
+  };
+}
+function findPlanItem(id){
+  if(!state.plan) return null;
+  for(const d of state.plan.days){ const it = d.items.find(i => i.id===id); if(it) return it; }
+  return null;
+}
+function planLine(){
+  const p = state.plan;
+  if(!p) return 'Study plan: none chosen yet';
+  const items = p.days.flatMap(d => d.items), tot = sum(items.map(i=>i.minutes)), done = sum(items.filter(i=>i.done).map(i=>i.minutes));
+  return 'Study plan "' + p.name + '": ' + (tot ? Math.round(100*done/tot) : 0) + '% done (' + items.filter(i=>i.done).length + ' of ' + items.length + ' blocks)';
+}
+
+/* ============ MATERIAL + PLAN VIEWS ============ */
+function viewMaterials(){
+  const P = getParams(), wpm = state.settings.wpm, mats = state.materials;
+  const upload = `
+  <div class="card">
+    <h3 style="margin-top:0">1. Upload study material</h3>
+    <label class="drop" for="pdfFile"><b>Drop PDF files here</b> or click to choose<br><span class="muted small">Text, tables and images are supported (scanned pages are timed by page count). Files are read inside your browser, nothing is sent to a server.</span></label>
+    <input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple hidden>
+    <div id="upStatus" class="note">${esc(uploadMsg)}</div>
+  </div>`;
+  const rows = mats.map(m => `<tr><td>${esc(m.name)}${m.sparse ? '<div class="muted small">' + m.sparse + ' page(s) without selectable text, estimated per page</div>' : ''}</td><td>${m.pages}</td><td>${m.words.toLocaleString()}</td><td>${m.figures||0}</td><td>${fmtMin(sum(m.lines.w)/wpm)}</td>
+    <td><button class="btn small danger" data-act="del-material" data-id="${m.id}">Remove</button></td></tr>`).join('');
+  const list = `
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">Your material</h3>
+    ${rows ? `<div style="overflow:auto"><table><thead><tr><th>Name</th><th>Pages</th><th>Words</th><th>Figures</th><th>Study time at your pace</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">Nothing uploaded yet.</div>'}
+  </div>`;
+  const form = !mats.length ? '' : `
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">2. Tell us about your schedule</h3>
+    <form id="planForm">
+      <div class="row">
+        <div class="field"><label>Minutes available per day</label><input id="pDaily" type="number" min="15" max="240" step="5" value="${P.dailyMin}"></div>
+        <div class="field"><label>Study days per week</label><select id="pDays">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===P.daysPerWeek?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="field"><label>Start date</label><input id="pStart" type="date" value="${P.start}"></div>
+        <div class="field"><label>Deadline / exam (optional)</label><input id="pDeadline" type="date" value="${P.deadline}"></div>
+        <div class="field"><label>Study pace</label><select id="pPace">
+          <option value="180" ${wpm===180?'selected':''}>Quick (180 words/min)</option>
+          <option value="130" ${wpm===130?'selected':''}>Normal (130 words/min)</option>
+          <option value="90" ${wpm===90?'selected':''}>Careful (90 words/min)</option></select></div>
+      </div>
+      <div style="margin:14px 0 4px"><label>Include these materials</label>
+        ${mats.map(m=>`<label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;color:var(--text)"><input type="checkbox" class="pMat" data-id="${m.id}" ${P.materialIds.includes(m.id)?'checked':''}> ${esc(m.name)}</label>`).join('')}
+      </div>
+      <button class="btn primary" style="margin-top:10px">Generate plan options</button>
+    </form>
+  </div>`;
+  let opts = '';
+  if(planOptions && planOptions.length){
+    let hint = '';
+    if(P.deadline){
+      const days = countStudyDays(P.start, P.deadline, P.daysPerWeek);
+      hint = days > 0
+        ? `<p class="note">To finish by ${fmtDay(P.deadline)} you have ${days} study day${days===1?'':'s'}, which means about <b>${Math.ceil(planOptions[0].stats.study/days)} min per day</b> of study time.</p>`
+        : '<p class="note">The deadline is before your start date.</p>';
+    }
+    opts = `
+    <div class="card" style="margin-top:16px" id="planOpts">
+      <h3 style="margin-top:0">3. Choose the plan that feels most comfortable</h3>
+      <div class="muted small">Your material was split into smaller segments at section headings or page breaks. You can switch plans any time.</div>
+      ${hint}
+      <div class="plans">${planOptions.map(o => `
+        <div class="plancard">
+          <h4>${esc(o.name)}</h4>
+          <div class="muted small">${esc(o.blurb)}</div>
+          <ul>
+            <li>${o.stats.blocks} study blocks of about ${o.block} min</li>
+            <li>Up to ~${o.daily} min per day, ${o.dpw} day${o.dpw===1?'':'s'} a week</li>
+            <li>${o.stats.studyDays} study days, finishing ${fmtDay(o.stats.finish)}</li>
+            <li>${fmtMin(o.stats.study)} study${o.stats.rev ? ' + ' + fmtMin(o.stats.rev) + ' revision' : ''}</li>
+          </ul>
+          ${o.stats.deadlineNote ? `<span class="badge ${o.stats.deadlineNote.ok?'good':'bad'}">${o.stats.deadlineNote.text}</span>` : ''}
+          <div style="margin-top:4px">${o.schedule.slice(0,3).map(d => `<div class="small"><b>${fmtDay(d.date)}</b> · ${esc(d.items[0].title)}${d.items.length>1?' +' + (d.items.length-1) + ' more':''} (${fmtMin(sum(d.items.map(i=>i.minutes)))})</div>`).join('')}</div>
+          <button class="btn primary" style="margin-top:auto" data-act="plan-choose" data-key="${o.key}">Choose this plan</button>
+        </div>`).join('')}</div>
+    </div>`;
+  }
+  return upload + list + form + opts;
+}
+
+function itemRow(it){
+  return `<div class="item ${it.done?'done':''}">
+    <input type="checkbox" data-act="plan-toggle" data-id="${it.id}" ${it.done?'checked':''} aria-label="Mark done">
+    <div class="t"><div class="${it.type==='review'?'rev':''}">${it.type==='review'?'↻ ':''}${esc(it.title)}</div>
+    <div class="muted small">${it.material?esc(it.material)+' · ':''}${it.pages?esc(it.pages)+' · ':''}${fmtMin(it.minutes)}${it.heads&&it.heads.length>1?' · covers: '+esc(it.heads.join(', ')):''}</div></div>
+    ${it.done ? '' : `<button class="btn small" data-act="plan-start" data-id="${it.id}">Start</button>`}</div>`;
+}
+function viewPlan(){
+  const p = state.plan;
+  if(!p) return `<div class="card"><div class="empty">No plan chosen yet.<br><br><button class="btn primary" data-act="goto" data-tab="materials">Upload material &amp; pick a plan</button></div></div>`;
+  const items = p.days.flatMap(d => d.items), totalMin = sum(items.map(i=>i.minutes)), doneMin = sum(items.filter(i=>i.done).map(i=>i.minutes));
+  const todayK = dayKey(Date.now()), pct = totalMin ? Math.round(100*doneMin/totalMin) : 0;
+  const missed = p.days.filter(d => d.date < todayK && d.items.some(i=>!i.done)).length;
+  const last = p.days.length ? p.days[p.days.length-1].date : null;
+  let dl = '';
+  if(p.deadline && last){
+    const diff = Math.round((parseDay(last) - parseDay(p.deadline))/DAY);
+    dl = diff <= 0 ? `<span class="badge good">${diff===0?'Finishes on the deadline day':'Finishes '+(-diff)+' day(s) before the deadline'}</span>` : `<span class="badge bad">Finishes ${diff} day(s) after the deadline</span>`;
+  }
+  const head = `
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><h3 style="margin:0">${esc(p.name)}</h3>
+        <div class="muted small">${p.blockMin} min blocks · up to ~${p.dailyMin} min/day · ${p.daysPerWeek} days/week${last?' · ends '+fmtDay(last):''}</div></div>
+      <div class="row noprint">
+        ${missed ? '<button class="btn" data-act="plan-resched">Reschedule remaining from today</button>' : ''}
+        <button class="btn" data-act="goto" data-tab="materials">Change plan</button>
+        <button class="btn danger" data-act="plan-clear">Remove plan</button>
+      </div>
+    </div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="small">${pct}% done · ${fmtMin(doneMin)} of ${fmtMin(totalMin)} ${dl}</div>
+    ${missed ? `<div class="note">${missed} earlier day${missed===1?' has':'s have'} unfinished blocks. You can reschedule them from today.</div>` : ''}
+  </div>`;
+  const days = p.days.map(d => {
+    const tot = sum(d.items.map(i=>i.minutes)), isToday = d.date === todayK, late = d.date < todayK && d.items.some(i=>!i.done);
+    return `<div class="day ${isToday?'today':''}"><h4><span>${fmtDay(d.date)} ${isToday?'<span class="badge good">Today</span>':''}${late?' <span class="badge warn">Missed</span>':''}</span><span class="muted small">${fmtMin(tot)}</span></h4>${d.items.map(itemRow).join('')}</div>`;
+  }).join('');
+  return head + days;
+}
+function todayPlanCard(){
+  const p = state.plan; if(!p) return '';
+  const todayK = dayKey(Date.now());
+  const d = p.days.find(x => x.date >= todayK && x.items.some(i=>!i.done));
+  const behind = p.days.filter(x => x.date < todayK && x.items.some(i=>!i.done)).length;
+  if(!d) return `<section class="card" style="margin-top:16px"><b>Study plan:</b> ${behind ? behind + ' earlier day(s) still have unfinished blocks.' : 'all blocks complete 🎉'} <button class="btn small" data-act="goto" data-tab="plan">Open plan</button></section>`;
+  const todo = d.items.filter(i=>!i.done);
+  return `<section class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="muted small">${d.date===todayK ? "Today's plan" : 'Next on your plan · ' + fmtDay(d.date)} · ${esc(p.name)}</div>
+        ${todo.slice(0,4).map(i=>`<div>${i.type==='review'?'↻ ':''}${esc(i.title)} <span class="muted small">(${fmtMin(i.minutes)})</span></div>`).join('')}
+        ${todo.length>4?`<div class="muted small">+${todo.length-4} more</div>`:''}
+        ${behind?`<div class="note">${behind} earlier day(s) have unfinished blocks.</div>`:''}</div>
+      <button class="btn" data-act="goto" data-tab="plan">Open plan</button>
+    </div></section>`;
+}
+
+/* ============ BREAK (study -> break -> game) ============ */
+// Three kinds of time are stored separately and never added together:
+//   study time = state.sessions (completedMin)   break time = state.breaks (restMin)
+//   game time  = state.games (dur, in seconds)
+function startBreak(sess, markedDone){
+  state.onBreak = {id:uid(), start:Date.now(), plannedMin:recommend().brk,   // same logic as the dashboard
+    subject:sess.subject, studiedMin:sess.completedMin, planDone:markedDone, sum:sess};
+}
+function endBreak(){
+  const b = state.onBreak; if(!b) return;
+  gameStop();
+  if(!Array.isArray(state.breaks)) state.breaks = [];
+  const end = Date.now();
+  const totalSec = Math.min((end - b.start)/1000, CONFIG.maxBreakMin*60);
+  const gameSec = Math.min(totalSec, sum(state.games.filter(g => g.brk===b.id).map(g => g.dur||0)));
+  state.breaks.push({id:b.id, start:b.start, end, plannedMin:b.plannedMin,
+    totalMin:+(totalSec/60).toFixed(2), gameMin:+(gameSec/60).toFixed(2), restMin:+((totalSec-gameSec)/60).toFixed(2)});
+  state.onBreak = null; save();
+}
+function breakCard(){
+  const b = state.onBreak;
+  return `
+    ${b.sum?`<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Session saved</h3>
+      <div>Topic: ${esc(b.sum.topic||'Not specified')}<br>Subject: ${esc(subjOf(b.sum))}<br>Planned: ${fmtMin(b.sum.plannedMin)}<br>Actual study: ${fmtMin(b.sum.completedMin)}<br>Planned time reached: ${b.sum.completedMin>=b.sum.plannedMin?'Yes':'No'}</div>
+      <p>${b.sum.completedMin>=b.sum.plannedMin?'Great work, you reached your plan.':'Good effort. Every focused minute counts.'}</p></div>`:''}
+    <div class="card">
+      <div class="muted small">Break time · after ${esc(b.subject||'your study session')} (${fmtMin(b.studiedMin)} studied${b.planDone?' · marked done in your plan':''})</div>
+      <div class="timer" id="bTime">0:00</div>
+      <div class="muted" id="bStatus"></div>
+      <p class="note">Suggested break: <b>${b.plannedMin} min</b>, worked out from your focus window. Game time is tracked separately and is never counted as study time.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" data-act="break-game">Play a Game</button>
+        <button class="btn danger" data-act="break-quit" id="bQuit" hidden>Quit game</button>
+        <button class="btn" data-act="break-end">${backLabel()}</button>
+      </div>
+      <div id="stage" style="margin-top:16px"></div>
+    </div>`;
+}
+function updateBreak(){
+  const b = state.onBreak; if(!b || !$('#bTime')) return;
+  const rem = b.plannedMin*60000 - (Date.now() - b.start), over = rem <= 0;
+  $('#bTime').textContent = fmtClock(over ? 0 : Math.ceil(rem/1000)*1000);
+  $('#bTime').className = 'timer' + (over ? ' reached' : '');
+  $('#bStatus').textContent = over ? 'Break is over. Ready to get back to your plan?' : 'Rest, stretch, drink some water, or play a quick game.';
+}
+
+/* ============ ACTIONS ============ */
+const actions = {
+  start(){
+    if(state.onBreak) endBreak();
+    state.active = {start:Date.now(), subject:($('#subj').value||'').trim(), topic:$('#topic').value.trim(), plannedMin:clamp(Number($('#plan').value)||30,5,240), segments:[{start:Date.now(), end:null}]};
+    save(); render();
+  },
+  'toggle-pause'(){
+    const a = state.active, last = a.segments[a.segments.length-1], now = Date.now();
+    if(last.end==null) last.end = now; else a.segments.push({start:now, end:null});
+    save(); updateTimer();
+  },
+  finish(){
+    const a = state.active, last = a.segments[a.segments.length-1];
+    if(sum(a.segments.map(s=>(s.end||Date.now())-s.start)) < CONFIG.minSessionMinutes*60000){
+      alert('Too short to save: study at least '+CONFIG.minSessionMinutes+' minutes (pauses not counted), or press Discard.'); return; }
+    if(last.end==null) last.end = Date.now();
+    const segs = a.segments.filter(s => s.end && s.end > s.start);
+    if(!segs.length){ state.active=null; save(); render(); return; }
+    const durs = segs.map(s => s.end - s.start);
+    let paused = 0; for(let i=1;i<segs.length;i++) paused += segs[i].start - segs[i-1].end;
+    const sess = {id:uid(), start:a.start, subject:a.subject, plannedMin:a.plannedMin,
+      completedMin:+(sum(durs)/60000).toFixed(2), pauses:segs.length-1, pausedMin:+(paused/60000).toFixed(2),
+      longestRunMin:+(Math.max(...durs)/60000).toFixed(2), source:'timer', subj:a.subj, topic:a.topic};
+    state.sessions.push(sess);
+    const planIt = a.planItemId ? findPlanItem(a.planItemId) : null;
+    let marked = false;
+    if(planIt && sum(durs)/60000 >= 0.7*planIt.minutes){ planIt.done = true; marked = true; }   // counts as done if >=70% of the block was studied
+    state.active = null;
+    startBreak(sess, marked);          // study finished -> break screen
+    tab = 'study'; save(); render(); window.scrollTo(0,0);
+  },
+  discard(){ if(confirm('Discard this session without saving?')){ state.active=null; save(); render(); } },
+  'del-session'(t){ state.sessions = state.sessions.filter(s=>s.id!==t.dataset.id); save(); render(); },
+  'del-game'(t){ state.games = state.games.filter(g=>g.id!==t.dataset.id); save(); render(); },
+  play(t){ startGame(t.dataset.game); },
+  'games-back'(){ render(); },
+  print(){ window.print(); },
+  'copy-report'(t){ navigator.clipboard.writeText(buildReport().text).then(()=>{ t.textContent='Copied ✓'; setTimeout(()=>t.textContent='Copy as text',1500); }); },
+  export(){
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'study-focus-data-' + dayKey(Date.now()) + '.json'; a.click(); URL.revokeObjectURL(url);
+  },
+  import(){ $('#importFile').click(); },
+  reset(){ if(confirm('Delete ALL sessions, game results, study material and plans for THIS profile?')){ state=Object.assign(blank(),{student:state.student, settings:state.settings}); planOptions=null; save(); render(); } },
+  demo(){ if((state.sessions.length||state.games.length) && !confirm('Replace current data with demo data?')) return; loadDemo(); }
+};
+Object.assign(actions, {
+  goto(t){ tab = t.dataset.tab; render(); window.scrollTo(0,0); },
+  'del-material'(t){
+    if(!confirm('Remove this material? Plans already chosen are kept.')) return;
+    state.materials = state.materials.filter(m => m.id !== t.dataset.id);
+    if(state.planParams && Array.isArray(state.planParams.materialIds)) state.planParams.materialIds = state.planParams.materialIds.filter(id => id !== t.dataset.id);
+    planOptions = null; save(); render();
+  },
+  'plan-choose'(t){
+    const o = (planOptions||[]).find(x => x.key === t.dataset.key); if(!o) return;
+    if(state.plan && !confirm('Replace your current plan (progress on it will be lost)?')) return;
+    state.plan = {key:o.key, name:o.name, createdAt:Date.now(), blockMin:o.block, dailyMin:o.daily, daysPerWeek:o.dpw, review:o.review, deadline:o.deadline||'', days:o.schedule};
+    planOptions = null; save(); tab = 'plan'; render(); window.scrollTo(0,0);
+  },
+  'plan-clear'(){ if(confirm('Remove the current plan?')){ state.plan = null; save(); render(); } },
+  'plan-toggle'(t){ const it = findPlanItem(t.dataset.id); if(it){ it.done = !it.done; save(); render(); } },
+  'plan-start'(t){
+    if(state.active){ alert('Finish or discard the current session first.'); tab = 'study'; render(); return; }
+    if(state.onBreak) endBreak();
+    const it = findPlanItem(t.dataset.id); if(!it) return;
+    const now = Date.now();
+    state.active = {start:now, subject:(it.material ? it.material + ': ' : '') + it.title, plannedMin:clamp(it.minutes,5,240), subj:it.material||'', topic:it.title, segments:[{start:now, end:null}], planItemId:it.id};
+    save(); tab = 'study'; render(); window.scrollTo(0,0);
+  },
+  'plan-resched'(){
+    const p = state.plan; if(!p) return;
+    const kept = [], rest = [];
+    p.days.forEach(d => {
+      const done = d.items.filter(i => i.done), undone = d.items.filter(i => !i.done);
+      if(done.length) kept.push({date:d.date, items:done, total:sum(done.map(i=>i.minutes))});
+      rest.push(...undone);
+    });
+    const fresh = packDays(rest, p.dailyMin, p.daysPerWeek, dayKey(Date.now()));
+    const byDate = {};
+    [...kept, ...fresh].forEach(d => { if(byDate[d.date]){ byDate[d.date].items.push(...d.items); } else byDate[d.date] = {date:d.date, items:[...d.items], total:0}; });
+    p.days = Object.values(byDate).sort((a,b) => a.date < b.date ? -1 : 1);
+    save(); render();
+  }
+});
+Object.assign(actions, {
+  'break-game'(){ const q = $('#bQuit'); if(q) q.hidden = false; startGame(rand(GAME_TYPES)); },   // random one of the six
+  'break-quit'(){ render(); },    // render() stops the running game; nothing is saved
+  'break-back'(){ render(); },
+  'break-end'(){ endBreak(); tab = state.plan ? 'plan' : 'study'; render(); window.scrollTo(0,0); }
+});
+document.addEventListener('change', e => {
+  if(e.target.id === 'pdfFile'){ handleFiles(e.target.files); e.target.value = ''; return; }
+  if(e.target.closest && e.target.closest('#planForm')){
+    state.planParams = readPlanForm();
+    if(e.target.id === 'pPace') state.settings.wpm = Number(e.target.value) || 130;
+    planOptions = null; save(); render();
+  }
+});
+document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('.drop'); if(d){ e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('.drop'); if(d) d.classList.remove('over'); });
+document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('.drop'); if(d){ e.preventDefault(); d.classList.remove('over'); handleFiles(e.dataTransfer.files); } });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  const fn = actions[t.dataset.act]; if(fn) fn(t);
+});
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+$('#rangeSel').addEventListener('change', e => { range = e.target.value; render(); });
+window.addEventListener('storage', e => { if(e.key===IDX) location.reload(); });
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const d = JSON.parse(rd.result);
+      if(!Array.isArray(d.sessions) || !Array.isArray(d.games)) throw 0;
+      state = Object.assign(blank(), d); planOptions = null; save();
+      render();
+    }catch(_){ alert('That file is not valid dashboard data.'); }
+  };
+  rd.readAsText(f); e.target.value = '';
+});
+document.addEventListener('submit', e => {
+  if(e.target.id === 'planForm'){ e.preventDefault(); generatePlans(); return; }
+  if(e.target.id !== 'manualForm') return;
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const planned = Number(f.get('planned')), completed = Number(f.get('completed')), pauses = Number(f.get('pauses'));
+  const longest = Math.min(Number(f.get('longest')), completed);
+  const d = new Date(f.get('date') + 'T17:00:00');
+  state.sessions.push({id:uid(), start:d.getTime(), subject:String(f.get('subject')||'').trim(), plannedMin:planned,
+    completedMin:completed, pauses, pausedMin:0, longestRunMin:longest, source:'manual'});
+  save(); render();
+});
+
+/* ============ TIMER DISPLAY ============ */
+function updateTimer(){
+  const a = state.active; if(!a || !$('#tFocus')) return;
+  const now = Date.now(); let focus=0, longest=0;
+  a.segments.forEach(s => { const d=(s.end||now)-s.start; focus+=d; longest=Math.max(longest,d); });
+  const last = a.segments[a.segments.length-1], running = last.end==null;
+  $('#tFocus').textContent = fmtClock(focus);
+  $('#tFocus').className = 'timer' + (focus >= a.plannedMin*60000 ? ' reached' : '');
+  $('#tRun').textContent = fmtClock(running ? now-last.start : 0);
+  $('#tLongest').textContent = fmtClock(longest);
+  $('#tPauses').textContent = a.segments.length-1;
+  $('#tStatus').textContent = focus>=a.plannedMin*60000 ? DONE_MSG+(running?'':' (Paused)') : running ? 'Focusing…' : 'Paused';
+  $('#pauseBtn').textContent = running ? 'Pause' : 'Resume';
+}
+
+/* ============ GAMES ============ */
+// Only one game runs at a time. Every timer, animation frame and key listener a game creates is
+// registered on its "G" object, so gameStop() can cancel all of it when the student leaves
+// (tab change, Quit button, starting another game). A stopped game can never save a score.
+let curGame = null;
+const GAME_TYPES = ['reaction','memory','stroop','cards','pattern','flappy'];
+function gameBegin(type){
+  gameStop();
+  const G = {type, start:Date.now(), alive:true, timers:new Set(), raf:0, off:[]};
+  G.after = (fn, ms) => { const id = setTimeout(() => { G.timers.delete(id); if(G.alive) fn(); }, ms); G.timers.add(id); return id; };
+  G.clear = id => { clearTimeout(id); G.timers.delete(id); };
+  curGame = G; return G;
+}
+function gameStop(){
+  const G = curGame; if(!G) return;
+  curGame = null; G.alive = false;
+  G.timers.forEach(clearTimeout); G.timers.clear();
+  if(G.raf) cancelAnimationFrame(G.raf);
+  G.off.forEach(f => { try{ f(); }catch(e){} }); G.off = [];
+}
+function startGame(type){
+  ({reaction:playReaction, memory:playMemory, stroop:playStroop, cards:playCards, pattern:playPattern, flappy:playFlappy})[type]();
+}
+function backLabel(){ return state.plan ? 'Back to study plan' : 'Back to study'; }
+function finishGame(type, m, html){
+  const G = curGame, stage = $('#stage');
+  if(!G || !G.alive || G.type!==type || !stage) return;       // student already left: save nothing
+  const dur = Math.max(1, Math.round((Date.now() - G.start)/1000));
+  const rec = {id:uid(), ts:Date.now(), type, m, dur};
+  if(state.onBreak) rec.brk = state.onBreak.id;
+  gameStop();                                                  // game finished: remove its listeners/timers
+  state.games.push(rec); save();
+  const score = Math.round(gameScore({type, m}));
+  const inBreak = !!state.onBreak && !!$('#bTime');
+  const q = $('#bQuit'); if(q) q.hidden = true;
+  const btns = inBreak
+    ? `<button class="btn" data-act="break-back">Back to break</button> <button class="btn primary" data-act="break-end">${backLabel()}</button>`
+    : '<button class="btn primary" data-act="games-back">Back to games</button>';
+  stage.innerHTML = `<div class="center"><h3>Done · score ${score}/100</h3>${html}<p>${btns}</p></div>`;
+}
+function intro(text, go){
+  $('#stage').innerHTML = `<div class="center"><p>${text}</p><button class="btn primary" id="goBtn">Start</button></div>`;
+  $('#goBtn').onclick = () => { if(curGame) curGame.start = Date.now(); go(); };
+}
+function playReaction(){
+  const G = gameBegin('reaction');
+  const N=5; let trial=0, early=0, rts=[], phase='idle', t0=0, timer=null;
+  $('#stage').innerHTML = `<div class="rx idle" id="rx">Click to begin (${N} rounds)</div><p class="muted small center" id="rxinfo"></p>`;
+  const box = $('#rx');
+  function next(){
+    if(trial>=N) return done();
+    box.className='rx wait'; box.textContent='Wait for green…'; phase='wait';
+    $('#rxinfo').textContent = 'Round ' + (trial+1) + ' of ' + N;
+    timer = G.after(()=>{ box.className='rx go'; box.textContent='CLICK NOW'; phase='go'; t0=performance.now(); }, 1500+Math.random()*2500);
+  }
+  function done(){
+    const avg = Math.round(median(rts));
+    finishGame('reaction', {avgRT:avg, mistakes:early, accuracy:Math.round(100*N/(N+early))},
+      `<p>Median reaction time: <b>${avg} ms</b> · early clicks: <b>${early}</b></p>`);
+  }
+  box.addEventListener('pointerdown', () => {
+    if(phase==='idle'){ G.start = Date.now(); next(); }
+    else if(phase==='wait'){ G.clear(timer); early++; box.className='rx idle'; box.textContent='Too early! Wait for green.'; phase='pause'; G.after(next,1000); }
+    else if(phase==='go'){ const rt=performance.now()-t0; rts.push(rt); trial++; box.className='rx idle'; box.textContent=Math.round(rt)+' ms'; phase='pause'; G.after(next,900); }
+  });
+}
+function playMemory(){
+  const G = gameBegin('memory');
+  let span=3, strikes=0, rounds=0, correct=0, maxSpan=0;
+  const stage = $('#stage');
+  function show(){
+    if(!G.alive) return;
+    if(strikes>=3 || span>12) return done();
+    const digits = Array.from({length:span},()=>Math.floor(Math.random()*10)).join('');
+    stage.innerHTML = `<div class="big mono">${digits}</div><p class="muted center">Memorise… (${span} digits)</p>`;
+    G.after(()=>ask(digits), 900+span*700);
+  }
+  function ask(d){
+    stage.innerHTML = `<div class="center"><p>Type the digits you saw</p><form id="mf"><input id="mi" inputmode="numeric" autocomplete="off"> <button class="btn primary">Check</button></form><p class="muted small">Mistakes: ${strikes}/3</p></div>`;
+    const inp = $('#mi'); inp.focus();
+    $('#mf').onsubmit = ev => {
+      ev.preventDefault(); rounds++;
+      if(inp.value.trim()===d){ correct++; maxSpan=Math.max(maxSpan,span); span++; } else strikes++;
+      show();
+    };
+  }
+  function done(){
+    finishGame('memory', {maxSpan, mistakes:strikes, accuracy: rounds?Math.round(100*correct/rounds):0},
+      `<p>Longest sequence remembered: <b>${maxSpan} digits</b> · mistakes: <b>${strikes}</b></p>`);
+  }
+  intro('Digits appear briefly, then you type them back. The sequence grows after each correct answer.', show);
+}
+function playStroop(){
+  const G = gameBegin('stroop');
+  const C=[['Red','#dc2626'],['Blue','#2563eb'],['Green','#16a34a'],['Yellow','#ca8a04']];
+  const N=20; let i=0, wrong=0, rts=[], t0=0, cur=null;
+  const stage = $('#stage');
+  function next(){
+    if(!G.alive) return;
+    if(i>=N) return done();
+    const w = rand(C); let ink = rand(C);
+    if(Math.random()<0.75) while(ink===w) ink = rand(C);
+    cur = ink;
+    stage.innerHTML = `<p class="muted center small">Pick the INK colour, not the word · ${i+1}/${N}</p>
+      <div class="stroop" style="color:${ink[1]}">${w[0].toUpperCase()}</div>
+      <div class="row" style="justify-content:center">${C.map(c=>`<button class="btn" data-ink="${c[0]}">${c[0]}</button>`).join('')}</div>`;
+    t0 = performance.now();
+    stage.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => {
+      const rt = performance.now()-t0;
+      if(b.dataset.ink===cur[0]) rts.push(rt); else wrong++;
+      i++; next();
+    });
+  }
+  function done(){
+    const avg = rts.length ? Math.round(median(rts)) : null;
+    finishGame('stroop', {avgRT:avg, mistakes:wrong, accuracy:Math.round(100*(N-wrong)/N)},
+      `<p>Accuracy: <b>${Math.round(100*(N-wrong)/N)}%</b> · average response: <b>${rts.length?Math.round(mean(rts))+' ms':'–'}</b> · mistakes: <b>${wrong}</b></p>
+      <p class="small muted">Score = half accuracy + half speed. Speed uses your median correct response (${avg==null?'–':avg+' ms'}): ${CONFIG.stroop.best} ms or faster is 100, ${CONFIG.stroop.worst} ms or slower is 0. This is a practice game, not a validated attention test.</p>`);
+  }
+  intro('A colour word will appear in a different ink colour. Click the button for the INK colour as fast and accurately as you can.', next);
+}
+
+/* ============ DEMO DATA ============ */
+
+/* ============ EKAGRA HOME ============ */
+function viewHome(){
+  const st=(n,t,d)=>`<div class="card"><h3 style="margin-top:0">${n} ${t}</h3><p class="muted small">${d}</p></div>`;
+  return `<section class="card" style="text-align:center;padding:44px 20px">
+    <div style="font-size:44px">&#9678;</div>
+    <h2 style="font-size:32px;margin:6px 0">Your Focus. Your Pace. Your Progress.</h2>
+    <p class="muted">Study smarter with a routine that adapts to your attention, energy and learning pace.</p>
+    <button class="btn primary" data-act="goto" data-tab="materials">Get Started</button></section>
+  <h3>How it works</h3><div class="gamegrid" style="margin-bottom:16px">
+    ${st('1.','Upload','Add your study PDF. EKAGRA splits it into small topics.')}
+    ${st('2.','Plan','Pick a plan sized to your focus window and schedule.')}
+    ${st('3.','Study + break','Timed sessions, then a short brain game as a break.')}
+    ${st('4.','Track','Charts show your focus window and game trends over time.')}</div>
+  <section class="card"><h3 style="margin-top:0">Why not just a Pomodoro timer?</h3>
+  <p>A Pomodoro timer uses the same fixed block every day. EKAGRA estimates your focus window from your own sessions and games, and updates it as your data changes. It is a prototype estimate, not a clinical measure, and it never diagnoses any condition.</p></section>`;
+}
+/* ============ EXTRA GAMES ============ */
+function playCards(){
+  const G = gameBegin('cards');
+  const sym=['🌙','⭐','🍀','🔥','🌊','🍎','🎵','🌸']; let deck=[...sym,...sym].sort(()=>Math.random()-.5);
+  let open=[], matched=0, attempts=0, mistakes=0, lock=false; const t0=Date.now();
+  $('#stage').innerHTML=`<div class="center"><p class="muted">Find all 8 pairs.</p><div id="cg" style="display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center"></div></div>`;
+  const cg=$('#cg');
+  deck.forEach((s,i)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='height:64px;font-size:28px';b.textContent='?';
+    b.onclick=()=>{ if(!G.alive||lock||b.disabled||open.includes(i)) return; b.textContent=s; open.push(i);
+      if(open.length===2){ attempts++; const [x,y]=open;
+        if(deck[x]===deck[y]){ cg.children[x].disabled=cg.children[y].disabled=true; matched++; open=[];
+          if(matched===8){ const time=Math.round((Date.now()-t0)/1000);
+            finishGame('cards',{time,mistakes,accuracy:Math.round(100*8/attempts)},`<p>Finished in <b>${time}s</b> · wrong attempts: <b>${mistakes}</b></p>`);} }
+        else { mistakes++; lock=true; G.after(()=>{cg.children[x].textContent=cg.children[y].textContent='?'; open=[]; lock=false;},700); } } };
+    cg.appendChild(b);});
+}
+function playPattern(){
+  const G = gameBegin('pattern');
+  const cols=['#7c3aed','#0891b2','#16a34a','#d97706']; let seq=[], level=3, strikes=0, rounds=0, ok=0, maxLevel=0;
+  function show(){ if(!G.alive) return; if(strikes>=3||level>10) return done();
+    seq=Array.from({length:level},()=>Math.floor(Math.random()*4));
+    $('#stage').innerHTML=`<div class="center"><p class="muted">Watch… (level ${level-2})</p><div id="pg" style="display:grid;grid-template-columns:repeat(2,90px);gap:10px;justify-content:center">${cols.map((c,i)=>`<button class="btn" data-i="${i}" style="height:90px;background:${c};opacity:.35" disabled></button>`).join('')}</div></div>`;
+    const t=[...document.querySelectorAll('#pg button')]; seq.forEach((v,k)=>{ G.after(()=>{t[v].style.opacity=1;},600+k*700); G.after(()=>{t[v].style.opacity=.35;},1000+k*700); });
+    G.after(()=>ask(t),1000+level*700); }
+  function ask(t){ let pos=0; $('.center p').textContent='Your turn: repeat the order';
+    t.forEach(b=>{b.disabled=false; b.onclick=()=>{ const i=+b.dataset.i; b.style.opacity=1; G.after(()=>{b.style.opacity=.35;},150);
+      if(i!==seq[pos]){ rounds++; strikes++; show(); return; }
+      pos++; if(pos===seq.length){ rounds++; ok++; maxLevel=Math.max(maxLevel,level-2); level++; G.after(show,500); } };}); }
+  function done(){ finishGame('pattern',{maxLevel,mistakes:strikes,accuracy:rounds?Math.round(100*ok/rounds):0},`<p>Levels completed: <b>${maxLevel}</b> · mistakes: <b>${strikes}</b></p>`); }
+  intro('Tiles light up in an order. Repeat it. Each correct round adds one step. The game ends after 3 mistakes.',show);
+}
+function playFlappy(){
+  const G = gameBegin('flappy');
+  $('#stage').innerHTML=`<div class="center"><canvas id="fc" width="320" height="400" style="border:1px solid var(--line);border-radius:12px;max-width:100%;touch-action:none"></canvas><p class="muted small">Press SPACE or TAP to keep the player airborne and avoid obstacles. Time limit: 60 s.</p></div>`;
+  const c=$('#fc'),x=c.getContext('2d'); let y=200,v=0,pipes=[],frame=0,score=0,over=false,start=0;
+  const flap=()=>{ if(!start){ start=performance.now(); G.start=Date.now(); v=-5.2; loop(); } else v=-5.2; }; const key=e=>{if(e.code==='Space'){e.preventDefault(); if(!e.repeat) flap();}};
+  c.addEventListener('pointerdown',flap); document.addEventListener('keydown',key);
+  const unkey=()=>document.removeEventListener('keydown',key);
+  G.off.push(unkey);                       // also removed if the student leaves mid-game
+  function end(){ over=true; unkey();
+    const t=Math.round((performance.now()-start)/1000);
+    finishGame('flappy',{score,time:t,mistakes:t<60?1:0,accuracy:Math.min(100,score*8)},`<p>Gaps passed: <b>${score}</b> · time: <b>${t}s</b></p>`); }
+  function loop(){ if(over||!G.alive) return; frame++; v+=0.28; y+=v;
+    const speed=2+Math.min(score*0.08,2), gap=Math.max(105,150-score*3);
+    if(frame%90===60) pipes.push({px:320,top:50+Math.random()*(300-gap),passed:false});
+    pipes.forEach(p=>p.px-=speed); pipes=pipes.filter(p=>p.px>-50);
+    x.fillStyle='#e0f5fa'; x.fillRect(0,0,320,400); x.fillStyle='#16a34a';
+    pipes.forEach(p=>{ x.fillRect(p.px,0,44,p.top); x.fillRect(p.px,p.top+gap,44,400);
+      if(!p.passed&&p.px+44<80){p.passed=true;score++;}
+      if(80+12>p.px&&80-12<p.px+44&&(y-12<p.top||y+12>p.top+gap)) over=true; });
+    x.fillStyle='#7c3aed'; x.beginPath(); x.arc(80,y,12,0,7); x.fill();
+    x.fillStyle='#1d2330'; x.font='16px sans-serif'; x.fillText('Score '+score,10,22);
+    if(y<0||y>400||performance.now()-start>60000) over=true;
+    if(over) return end(); G.raf=requestAnimationFrame(loop); }
+  document.activeElement?.blur();
+  x.fillStyle='#e0f5fa'; x.fillRect(0,0,320,400); x.fillStyle='#7c3aed'; x.beginPath(); x.arc(80,y,12,0,7); x.fill();
+  x.fillStyle='#1d2330'; x.font='18px sans-serif'; x.textAlign='center'; x.fillText('Press SPACE or TAP to start',160,140); x.textAlign='left';
+}
+
+function loadDemo(){
+  const now = Date.now(), S=[], G=[];
+  for(let d=27; d>=0; d--){
+    const base = now - d*DAY, pr = (27-d)/27;
+    if(Math.random()<0.8){
+      const planned = rand([25,30,40]);
+      const longest = Math.max(8, Math.round(16 + pr*12 + (Math.random()*8-4)));
+      const pauses = Math.random()<0.3 ? 0 : 1+Math.floor(Math.random()*3);
+      const comp = pauses ? Math.min(planned, longest + pauses*(4+Math.random()*8)) : Math.min(planned, longest);
+      S.push({id:uid(), start:base - Math.floor(Math.random()*3)*36e5, subject:rand(['Maths','Physics','English','Chemistry']),
+        plannedMin:planned, completedMin:+comp.toFixed(1), pauses, pausedMin:+(pauses*(2+Math.random()*3)).toFixed(1),
+        longestRunMin:+Math.min(longest,comp).toFixed(1), source:'demo'});
+    }
+    if(Math.random()<0.85){
+      const ts = base - Math.floor(Math.random()*5)*36e5;
+      const mist = Math.random()<0.6 ? 0 : 1;
+      G.push({id:uid(), ts, type:'reaction', m:{avgRT:Math.round(430-pr*60+(Math.random()*60-30)), mistakes:mist, accuracy:Math.round(100*5/(5+mist))}});
+      const span = Math.max(3, Math.round(5+pr*1.5+(Math.random()*2-1))), c = span-2;
+      G.push({id:uid(), ts:ts+6e4, type:'memory', m:{maxSpan:span, mistakes:3, accuracy:Math.round(100*c/(c+3))}});
+      const acc = Math.min(100, Math.round(88+pr*6+(Math.random()*6-3)));
+      G.push({id:uid(), ts:ts+12e4, type:'stroop', m:{avgRT:Math.round(1100-pr*120+(Math.random()*120-60)), mistakes:Math.round(20*(1-acc/100)), accuracy:acc}});
+    }
+  }
+  state.sessions = S; state.games = G; state.active = null; save(); render();
+}
+
+function viewProfiles(){
+  if(!P) return '<div class="card">Profiles could not be set up (browser storage may be full). Your data is unchanged.</div>';
+  return `<div class="card"><h3 style="margin-top:0">Who is studying?</h3>
+    <p class="note">Local profiles on this laptop only. No password: anyone using this browser can open or delete them.</p>
+    ${P.list.map(p=>`<div class="row" style="margin-bottom:8px"><button class="btn ${p.id===P.active?'primary':''}" data-act="p-use" data-id="${p.id}">${esc(p.name)}</button><button class="btn small danger" data-act="p-del" data-id="${p.id}">Delete</button></div>`).join('')}
+    <div class="row"><input id="pName" placeholder="Your name" maxlength="40"><button class="btn primary" data-act="p-new">Create profile</button></div></div>`;
+}
+const busy = () => { if(state.active){ alert('Finish or discard the running study session first.'); return true; } return false; };
+Object.assign(actions, {
+  profiles(){ tab='profiles'; render(); },
+  'p-new'(){ const name=$('#pName').value.trim(); if(!name||busy()) return;
+    if(P.list.some(p=>p.name.toLowerCase()===name.toLowerCase())) return alert('That name already exists.');
+    if(state.onBreak) endBreak(); const id='p_'+uid(); P.list.push({id,name}); useProfile(id); },
+  'p-use'(t){ if(t.dataset.id===P.active){ tab='home'; return render(); } if(busy()) return; if(state.onBreak) endBreak(); useProfile(t.dataset.id); },
+  'p-del'(t){ const p=P.list.find(x=>x.id===t.dataset.id);
+    if(!confirm('Delete profile "'+p.name+'" and all its data? This cannot be undone.')) return;
+    localStorage.removeItem(PRE+p.id); P.list=P.list.filter(x=>x!==p); useProfile(p.id===P.active?null:P.active); },
+  goal(){ state.settings.goal=clamp(Math.round(Number($('#goal').value))||0,0,960); save(); render(); },
+  sound(){ state.settings.sound=state.settings.sound===false; save(); render(); }
+});
+
+/* ============ SOUND ============ */
+let ac=null;
+const unlock = () => { try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(e){} };
+document.addEventListener('pointerdown',unlock,true); document.addEventListener('keydown',unlock,true);
+function chime(){ if(!ac||ac.state!=='running') return false;
+  [660,880].forEach((f,i)=>{ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+i*0.25;
+    o.frequency.value=f; g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.8); }); return true; }
+const DONE_MSG='Your planned study time is complete. Continue studying if you need more time.';
+function checkTarget(){ const a=state.active; if(!a||a.notified) return;
+  if(sum(a.segments.map(s=>(s.end||Date.now())-s.start)) < a.plannedMin*60000) return;
+  a.notified=true; save();
+  const silent = state.settings.sound!==false && !chime();
+  const n=document.createElement('div'); n.className='card'; n.style.cssText='position:fixed;bottom:16px;right:16px;max-width:320px;z-index:20';
+  n.textContent=DONE_MSG+(silent?' (Chrome blocked the sound.)':''); n.onclick=()=>n.remove(); document.body.appendChild(n); setTimeout(()=>n.remove(),12000); }
+
+/* ============ GOAL, WEEK, SUBJECTS ============ */
+const subjOf = s => s.subj || (s.subject||'').split(': ')[0] || 'Unspecified';
+const minsOn = k => sum(state.sessions.filter(s=>dayKey(s.start)===k).map(s=>s.completedMin));
+const week = () => [6,5,4,3,2,1,0].map(n=>{ const k=keyOf(addDays(new Date(),-n)); return {k, min:minsOn(k)}; });
+function subjects(){ const m={}, get=n=>m[n]||(m[n]={min:0,done:0,total:0,topics:[]});
+  state.sessions.forEach(s=>get(subjOf(s)).min+=s.completedMin);
+  (state.plan?.days||[]).flatMap(d=>d.items).forEach(i=>{ const x=get(i.material||'Unspecified'); x.total++; if(i.done){ x.done++; x.topics.push(i.title); } });
+  return Object.entries(m); }
+const bar = p => `<div class="progress"><div style="width:${Math.min(100,p)}%"></div></div>`;
+function activityHtml(edit){
+  const g=state.settings.goal||0, today=minsOn(dayKey(Date.now())), w=week(), max=Math.max(1,...w.map(d=>d.min)), sub=subjects();
+  return `<section class="card" style="margin-top:16px"><h3 style="margin-top:0">Today's study goal</h3>
+    <div>${g?`${fmtMin(today)} of ${fmtMin(g)}`:`${fmtMin(today)} studied. No goal set.`}</div>${g?bar(100*today/g):''}
+    ${edit?`<div class="row noprint"><input id="goal" type="number" min="0" max="960" value="${g||''}" placeholder="Minutes" aria-label="Daily goal in minutes"><button class="btn small" data-act="goal">Save goal</button></div>`:''}
+    <h3>Last 7 days (including today)</h3>${w.map(d=>`<div class="small">${fmtDay(d.k)}: ${fmtMin(d.min)}${bar(100*d.min/max)}</div>`).join('')}
+    <h3>Subjects (all time)</h3>${sub.length?`<div style="overflow:auto"><table><tr><th>Subject</th><th>Study time</th><th>Plan progress</th><th>Completed topics</th></tr>${sub.map(([n,x])=>`<tr><td>${esc(n)}</td><td>${fmtMin(x.min)}</td><td>${x.total?Math.round(100*x.done/x.total)+'% ('+x.done+'/'+x.total+')':'–'}</td><td>${x.topics.map(esc).join(', ')||'–'}</td></tr>`).join('')}</table></div>`:'<div class="empty">No study data yet.</div>'}
+  </section>`;
+}
+
+/* ============ RENDER ============ */
+function render(){
+  gameStop();   // the page is being redrawn, so any running game's screen is gone: stop it, save nothing
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  const views = {home:viewHome, dashboard:viewDashboard, materials:viewMaterials, plan:viewPlan, study:viewStudy, games:viewGames, report:viewReport};
+  const none = P && !P.active;
+  document.querySelector('nav').hidden = none;
+  document.querySelectorAll('.controls > :not(#pBtn)').forEach(e => { if(e.type!=='file') e.hidden = none; });
+  $('#pBtn').textContent = 'Profile: ' + (P?.list.find(p=>p.id===P.active)?.name || 'none');
+  $('#view').innerHTML = none || tab==='profiles' ? viewProfiles() : views[tab]();
+  updateTimer(); updateBreak();
+}
+setInterval(() => { checkTarget(); if(state.active) updateTimer(); if(state.onBreak) updateBreak(); }, 1000);
+render();
+</script>
+</body>
+</html>
